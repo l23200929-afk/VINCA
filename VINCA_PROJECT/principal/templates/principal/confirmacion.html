@@ -1,0 +1,14 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+<div class="card" style="text-align:center; padding:3rem; max-width:600px; margin:0 auto;">
+    <h2>¡Gracias por tu compra, {{ pedido.cliente.first_name|default:pedido.cliente.username }}!</h2>
+    <p style="margin-top:1rem;">Tu orden <b>#VNC-{{ pedido.id }}</b> por <b>${{ pedido.total|floatformat:2 }} MXN</b> ha sido registrada.</p>
+    <p style="margin-top:0.5rem;">Estatus actual: <b>{{ pedido.get_estatus_display }} ☕</b></p>
+    <br>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <a href="{% url 'mis_pedidos' %}" class="btn btn-primary">Ver el estado de mi pedido</a>
+        <a href="{% url 'home' %}" class="btn">Volver al Inicio</a>
+    </div>
+</div>
+{% endblock %}

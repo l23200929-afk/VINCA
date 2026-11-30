@@ -1,0 +1,59 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Menú de Productos - Cafetería Vinca{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <div>
+        <h2>Menú de Productos</h2>
+        <p>Selecciona tu producto favorito para agregar al carrito o personalizar.</p>
+    </div>
+    {% if user.is_staff %}
+        <a href="{% url 'crear_producto' %}" class="btn btn-primary">+ Agregar Producto</a>
+    {% endif %}
+</div>
+
+{% if categorias %}
+<div style="margin-top:1rem; display:flex; gap:8px; flex-wrap:wrap;">
+    <a href="{% url 'productos' %}" class="btn {% if not categoria_seleccionada %}btn-primary{% endif %}">Todos</a>
+    {% for cat in categorias %}
+        <a href="?categoria={{ cat.id }}" class="btn {% if categoria_seleccionada == cat.id %}btn-primary{% endif %}">{{ cat.nombre }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid">
+    {% if productos %}
+        {% for producto in productos %}
+        <div class="card">
+            <div>
+                <div class="card-img">
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+                    {% else %}
+                        ☕ {{ producto.nombre }}
+                    {% endif %}
+                </div>
+                {% if producto.categoria %}
+                    <small style="color:var(--accent); font-weight:bold;">{{ producto.categoria.nombre }}</small>
+                {% endif %}
+                <h3>{{ producto.nombre }}</h3>
+                <p>{{ producto.descripcion|default:"Preparado al momento en Cafetería Vinca." }}</p>
+                <p style="margin-top:0.5rem;"><b>${{ producto.precio }} MXN</b></p>
+                {% if producto.es_contable %}
+                    <small style="color:#666;">Disponibles: {{ producto.stock }}</small>
+                {% endif %}
+            </div>
+            <div style="margin-top:1rem;">
+                <a href="{% url 'detalle_producto' producto.id %}" class="btn">Personalizar / Agregar</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="card" style="grid-column: 1 / -1; text-align:center; padding:2.5rem;">
+            <h3>Aún no hay productos disponibles en el menú</h3>
+            <p style="margin:0.8rem 0;">Vuelve pronto para conocer nuestras especialidades.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

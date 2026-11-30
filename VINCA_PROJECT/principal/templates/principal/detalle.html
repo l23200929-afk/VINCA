@@ -1,0 +1,59 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+{% if producto %}
+<h2>Detalle de Producto: {{ producto.nombre }}</h2>
+<div class="card" style="margin-top:1rem; max-width:700px;">
+    <div class="card-img" style="height:260px;">
+        {% if producto.imagen %}
+            <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}">
+        {% else %}
+            ☕ Foto {{ producto.nombre }}
+        {% endif %}
+    </div>
+    <h3>{{ producto.nombre }}</h3>
+    <p>{{ producto.descripcion|default:"Deliciosa especialidad preparada con ingredientes seleccionados." }}</p>
+    <p style="margin-top:0.5rem;"><b>Precio base: ${{ producto.precio }} MXN</b></p>
+
+    <form method="POST" action="{% url 'agregar_carrito' producto.id %}" style="margin-top:1rem;">
+        {% csrf_token %}
+
+        {% if producto.categoria and "Bebida" in producto.categoria.nombre or producto.categoria and "Café" in producto.categoria.nombre %}
+            <div class="form-group">
+                <label>Selecciona el Tamaño:</label>
+                <select name="tamano">
+                    <option value="Chico (12 oz)">Chico (12 oz)</option>
+                    <option value="Mediano (16 oz) +$10" selected>Mediano (16 oz) +$10</option>
+                    <option value="Grande (20 oz) +$18">Grande (20 oz) +$18</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tipo de Leche:</label>
+                <select name="leche">
+                    <option value="Entera">Entera</option>
+                    <option value="Deslactosada">Deslactosada</option>
+                    <option value="Almendra (+$8)">Almendra (+$8)</option>
+                    <option value="Avena (+$8)">Avena (+$8)</option>
+                </select>
+            </div>
+        {% else %}
+            <div class="form-group">
+                <label>Notas o preparación especial (opcional):</label>
+                <input type="text" name="notas_item" placeholder="Ej. Sin cebolla, calentar, etc.">
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label>Cantidad:</label>
+            <input type="number" name="cantidad" value="1" min="1" max="{% if producto.es_contable %}{{ producto.stock }}{% else %}20{% endif %}" style="width:80px;">
+        </div>
+        <button type="submit" class="btn btn-primary">Agregar al Carrito</button>
+    </form>
+</div>
+{% else %}
+<h2>Detalle de Producto</h2>
+<div class="card" style="margin-top:1rem;">
+    <p>No hay productos seleccionados todavía.</p>
+</div>
+{% endif %}
+{% endblock %}

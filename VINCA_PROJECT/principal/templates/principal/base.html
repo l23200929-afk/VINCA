@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cafetería Vinca{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'principal/css/estilos.css' %}">
+    <style>
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .alert-msg {
+            background-color: #e8f5e9;
+            border-left: 4px solid #2e7d32;
+            color: #1b5e20;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 1.2rem;
+            font-weight: 500;
+        }
+        .user-badge {
+            color: #FAF6F0;
+            background: rgba(255,255,255,0.15);
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .modulos-ebusiness {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #efe6dd;
+            padding: 10px 2rem;
+            border-bottom: 1px solid #d7c7b8;
+        }
+        .opciones-superusuario {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding-left: 12px;
+            border-left: 2px solid rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <span class="logo-icon">🌸</span>
+            <span class="logo-text">CAFETERÍA VINCA</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="{% url 'home' %}">Inicio</a></li>
+                <li><a href="{% url 'productos' %}">Menú</a></li>
+                <li><a href="{% url 'categorias' %}">Categorías</a></li>
+                <li><a href="{% url 'carrito' %}">Carrito</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'mis_pedidos' %}">Mis Pedidos</a></li>
+                {% endif %}
+                <li><a href="{% url 'nosotros' %}">Nosotros</a></li>
+                <li><a href="{% url 'contacto' %}">Contacto</a></li>
+                {% if user.is_authenticated %}
+                    <li><span class="user-badge">👤 {{ user.first_name|default:user.username }}</span></li>
+                    <li><a href="{% url 'logout' %}">Salir</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Iniciar Sesión</a></li>
+                    <li><a href="{% url 'registro' %}">Registro</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    {% if request.user.is_authenticated and request.user.is_superuser %}
+    <div class="modulos-ebusiness">
+        <span><b>Panel Administrador:</b></span>
+        <div class="opciones-superusuario">
+            <a href="{% url 'admin_panel' %}">📊 Resumen y Pedidos</a>
+            <a href="{% url 'gestionar_productos' %}">☕ Productos e Inventario</a>
+            <a href="{% url 'pedidos' %}">🧾 Gestión de Pedidos</a>
+            <a href="{% url 'clientes' %}">👥 Clientes Registrados</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-msg">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Cafetería Vinca — Negocios Electrónicos I | IT Pachuca</p>
+    </footer>
+
+</body>
+</html>

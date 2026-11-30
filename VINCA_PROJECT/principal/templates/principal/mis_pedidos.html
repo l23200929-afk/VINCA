@@ -1,0 +1,55 @@
+{% extends "principal/base.html" %}
+
+{% block title %}Mis Pedidos - Cafetería Vinca{% endblock %}
+
+{% block content %}
+<h2>Mis Pedidos</h2>
+<p>Consulta el estado actual de tus órdenes en Cafetería Vinca.</p>
+
+{% if pedidos %}
+    <div style="display:flex; flex-direction:column; gap:1.2rem; margin-top:1.2rem;">
+        {% for p in pedidos %}
+        <div class="card" style="padding:1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #e0d6cc; padding-bottom:0.8rem;">
+                <div>
+                    <h3 style="margin:0;">Orden #VNC-{{ p.id }}</h3>
+                    <small style="color:#666;">Realizado el {{ p.fecha_pedido|date:"d/m/Y H:i" }} — {{ p.notas }}</small>
+                </div>
+                <div>
+                    {% if p.estatus == 'PENDIENTE' %}
+                        <span style="background:#fff3cd; color:#856404; padding:6px 12px; border-radius:20px; font-weight:bold;">⏳ {{ p.get_estatus_display }}</span>
+                    {% elif p.estatus == 'PREPARACION' %}
+                        <span style="background:#cce5ff; color:#004085; padding:6px 12px; border-radius:20px; font-weight:bold;">☕ {{ p.get_estatus_display }}</span>
+                    {% elif p.estatus == 'LISTO' %}
+                        <span style="background:#d4edda; color:#155724; padding:6px 12px; border-radius:20px; font-weight:bold;">✅ {{ p.get_estatus_display }}</span>
+                    {% elif p.estatus == 'ENTREGADO' %}
+                        <span style="background:#e2e3e5; color:#383d41; padding:6px 12px; border-radius:20px; font-weight:bold;">🎉 {{ p.get_estatus_display }}</span>
+                    {% else %}
+                        <span style="background:#f8d7da; color:#721c24; padding:6px 12px; border-radius:20px; font-weight:bold;">❌ {{ p.get_estatus_display }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="margin-top:1rem;">
+                {% for d in p.detalles.all %}
+                    <div style="display:flex; justify-content:space-between; padding:4px 0;">
+                        <span>{{ d.cantidad }}x <b>{{ d.nombre_producto }}</b> <small style="color:#666;">({{ d.personalizacion }})</small></span>
+                        <span>${{ d.subtotal|floatformat:2 }} MXN</span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div style="text-align:right; margin-top:0.8rem; padding-top:0.8rem; border-top:1px dashed #d7c7b8;">
+                <b>Total pagado: ${{ p.total|floatformat:2 }} MXN</b>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align:center; padding:2.5rem; margin-top:1.2rem;">
+        <h3>Aún no has realizado ningún pedido</h3>
+        <p style="margin:0.8rem 0;">Explora nuestro menú y realiza tu primera orden.</p>
+        <a href="{% url 'productos' %}" class="btn btn-primary">Ir al Menú</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+<h2>Contacto - Cafetería Vinca</h2>
+<div class="grid">
+    <div class="card">
+        <h3>Ubicación y Atención</h3>
+        <p>📍 Pachuca de Soto, Hidalgo.</p>
+        <p>📞 Teléfono / WhatsApp: 771 123 4567</p>
+        <p>✉️ Correo: contacto@cafeteriavinca.com</p>
+    </div>
+    <div class="card">
+        <h3>Envíanos un mensaje</h3>
+        <form>
+            <div class="form-group">
+                <label>Nombre:</label>
+                <input type="text" placeholder="Tu nombre">
+            </div>
+            <div class="form-group">
+                <label>Mensaje:</label>
+                <textarea rows="3" placeholder="¿En qué te podemos ayudar?"></textarea>
+            </div>
+            <button type="button" class="btn">Enviar (Simulado)</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

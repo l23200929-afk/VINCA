@@ -1,0 +1,51 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+<h2>Gestión de Pedidos (KDS / Ventas)</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Folio</th>
+            <th>Cliente y Contacto</th>
+            <th>Detalle de Orden</th>
+            <th>Modalidad</th>
+            <th>Total</th>
+            <th>Estatus Actual</th>
+            <th>Cambiar Estatus</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in pedidos %}
+        <tr>
+            <td><b>#{{ p.id }}</b><br><small>{{ p.fecha_pedido|date:"d/m/Y H:i" }}</small></td>
+            <td>
+                <b>{{ p.cliente.first_name|default:p.cliente.username }} {{ p.cliente.last_name }}</b><br>
+                <small>{{ p.cliente.email }}</small><br>
+                <small>Tel: {{ p.cliente.perfil.telefono|default:"N/A" }}</small>
+            </td>
+            <td>
+                {% for d in p.detalles.all %}
+                    • {{ d.cantidad }}x <b>{{ d.nombre_producto }}</b> ({{ d.personalizacion }}) - ${{ d.subtotal }}<br>
+                {% endfor %}
+            </td>
+            <td>{{ p.notas }}</td>
+            <td><b>${{ p.total|floatformat:2 }} MXN</b></td>
+            <td><b>{{ p.get_estatus_display }}</b></td>
+            <td>
+                <form method="POST" action="{% url 'cambiar_estatus_pedido' p.id %}" style="display:flex; gap:5px;">
+                    {% csrf_token %}
+                    <select name="estatus">
+                        {% for clave, etiqueta in p.ESTADOS %}
+                            <option value="{{ clave }}" {% if p.estatus == clave %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-primary">Actualizar</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;">No hay pedidos registrados todavía.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <h2>Directorio de Usuarios Registrados (CRM)</h2>
+    <a href="/admin/auth/user/" class="btn btn-primary">Ver Usuarios e Inicios de Sesión en /admin</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Teléfono</th>
+            <th>Fecha Registro</th>
+            <th>Último Inicio de Sesión</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in usuarios %}
+        <tr>
+            <td><b>{{ u.username }}</b></td>
+            <td>{{ u.first_name }} {{ u.last_name }}</td>
+            <td>{{ u.email|default:"-" }}</td>
+            <td>{% if u.perfil and u.perfil.telefono %}{{ u.perfil.telefono }}{% else %}-{% endif %}</td>
+            <td>{{ u.date_joined|date:"d/m/Y H:i" }}</td>
+            <td>{% if u.last_login %}{{ u.last_login|date:"d/m/Y H:i" }}{% else %}Sin accesos aún{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" style="text-align:center;">Aún no hay usuarios registrados.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

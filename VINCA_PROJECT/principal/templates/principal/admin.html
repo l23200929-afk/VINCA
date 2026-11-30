@@ -1,0 +1,61 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+    <h2>Panel de Administración — Cafetería Vinca</h2>
+    <div style="display:flex; gap:10px;">
+        <a href="{% url 'crear_producto' %}" class="btn btn-primary">+ Nuevo Producto</a>
+        <a href="{% url 'crear_categoria' %}" class="btn">+ Nueva Categoría</a>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h3>Pedidos Activos</h3>
+        <p style="font-size:1.8rem; font-weight:bold; color:#c62828;">{{ pedidos_pendientes }} Pendientes</p>
+        <a href="{% url 'pedidos' %}" class="btn btn-primary" style="margin-top:0.8rem;">Gestionar Pedidos</a>
+    </div>
+    <div class="card">
+        <h3>Menú e Inventario</h3>
+        <p style="font-size:1.8rem; font-weight:bold; color:var(--primary);">{{ total_productos }} Productos</p>
+        <a href="{% url 'gestionar_productos' %}" class="btn" style="margin-top:0.8rem;">Crear / Editar / Eliminar</a>
+    </div>
+    <div class="card">
+        <h3>Ventas Registradas</h3>
+        <p style="font-size:1.8rem; font-weight:bold; color:#2e7d32;">${{ ventas_totales|floatformat:2 }} MXN</p>
+        <a href="{% url 'clientes' %}" class="btn" style="margin-top:0.8rem;">Ver Clientes ({{ total_usuarios }})</a>
+    </div>
+</div>
+
+<h3 style="margin-top:2rem;">Últimos Pedidos Recibidos</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Folio</th>
+            <th>Cliente</th>
+            <th>Productos</th>
+            <th>Total</th>
+            <th>Estatus</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in ultimos_pedidos %}
+        <tr>
+            <td>#{{ p.id }}</td>
+            <td>{{ p.cliente.first_name|default:p.cliente.username }}</td>
+            <td>
+                {% for d in p.detalles.all %}
+                    {{ d.cantidad }}x {{ d.nombre_producto }}<br>
+                {% endfor %}
+            </td>
+            <td><b>${{ p.total|floatformat:2 }}</b></td>
+            <td>{{ p.get_estatus_display }}</td>
+            <td><a href="{% url 'pedidos' %}" class="btn">Atender</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;">Aún no hay pedidos registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

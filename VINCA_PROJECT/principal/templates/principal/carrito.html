@@ -1,0 +1,60 @@
+{% extends "principal/base.html" %}
+
+{% block content %}
+<h2>Tu Carrito</h2>
+
+{% if items %}
+    <table>
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Personalización</th>
+                <th>Precio</th>
+                <th>Cantidad</th>
+                <th>Subtotal</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.nombre }}</td>
+                <td>{{ item.personalizacion }}</td>
+                <td>${{ item.precio|floatformat:2 }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>${{ item.subtotal|floatformat:2 }}</td>
+                <td>
+                    <a href="{% url 'eliminar_carrito' item.key %}" style="color:#c62828; font-weight:bold;">Eliminar</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="text-align:right; margin-top:1rem;">
+        <h3>Total: ${{ total|floatformat:2 }} MXN</h3>
+        <br>
+        {% if user.is_authenticated %}
+            <form method="POST" action="{% url 'procesar_compra' %}">
+                {% csrf_token %}
+                <label>Modalidad de entrega:</label>
+                <select name="notas" style="margin-bottom:10px;">
+                    <option value="Para recoger en barra">Para recoger en barra</option>
+                    <option value="Consumo en sucursal">Consumo en sucursal</option>
+                </select><br>
+                <a href="{% url 'productos' %}" class="btn">Seguir comprando</a>
+                <button type="submit" class="btn btn-primary">Confirmar y Pagar Orden</button>
+            </form>
+        {% else %}
+            <p style="color:#c62828; font-weight:bold; margin-bottom:10px;">
+                Debes iniciar sesión o crear una cuenta para poder realizar tu compra.
+            </p>
+            <a href="{% url 'login' %}" class="btn btn-primary">Iniciar Sesión para Comprar</a>
+            <a href="{% url 'registro' %}" class="btn">Registrarme</a>
+        {% endif %}
+    </div>
+{% else %}
+    <p>Tu carrito está vacío.</p>
+    <a href="{% url 'productos' %}">Ir al catálogo de productos</a>
+{% endif %}
+{% endblock %}
